@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Stop'
 
 Write-Host "=========================================="
-Write-Host "SQL Server 2022 Express Container Startup"
+Write-Host "SQL Server 2025 Express Container Startup"
 Write-Host "=========================================="
 
 # Get SA password from environment variable
@@ -103,13 +103,19 @@ Write-Host "  Server=localhost,1433;Database=master;User Id=sa;Password=<SA_PASS
 Write-Host ""
 Write-Host "SQL Server Express Limitations:"
 Write-Host "  - Max database size: 10 GB"
-Write-Host "  - Max memory: 1 GB"
+Write-Host "  - Max memory: 1410 MB"
 Write-Host "  - Max CPU cores: 4"
 Write-Host "=========================================="
 Write-Host ""
 
-# Get the SQL Server error log path
-$errorLogPath = "C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Log\ERRORLOG"
+# Get the SQL Server error log path (dynamically find the instance folder)
+$sqlLogBase = "C:\Program Files\Microsoft SQL Server"
+$instanceFolder = Get-ChildItem -Path $sqlLogBase -Directory | Where-Object { $_.Name -match '^MSSQL\d+\.MSSQLSERVER$' } | Select-Object -First 1
+if ($instanceFolder) {
+    $errorLogPath = Join-Path $instanceFolder.FullName "MSSQL\Log\ERRORLOG"
+} else {
+    $errorLogPath = "C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Log\ERRORLOG"
+}
 
 # Keep container running by monitoring the error log
 Write-Host "Monitoring SQL Server error log..."

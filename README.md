@@ -1,6 +1,6 @@
-# SQL Server 2022 Express - Windows Container
+# SQL Server 2025 Express - Windows Container
 
-A Windows-based Docker container running SQL Server 2022 Express on Windows Server Core LTSC2022.
+A Windows-based Docker container running SQL Server 2025 Express on Windows Server Core LTSC2022.
 
 ## Prerequisites
 
@@ -58,6 +58,76 @@ Using **Azure Data Studio** or **SQL Server Management Studio (SSMS)**:
 - Login: `sa`
 - Password: (your SA_PASSWORD)
 
+## Build & Validation Testing
+
+Use these steps to build the image and validate SQL Server is working correctly before pushing to a registry.
+
+### 1. Build the Image
+
+```powershell
+# Build with tags for Docker Hub
+docker build -t samueltauil/sql-server-2025-express:latest -t samueltauil/sql-server-2025-express:1.0 .
+```
+
+> **Note:** Initial build takes 15-30 minutes (SQL Server download + installation).
+
+### 2. Run Test Container
+
+```powershell
+docker run -d --name sqltest -p 1433:1433 -e SA_PASSWORD="YourStrong@Passw0rd" samueltauil/sql-server-2025-express:latest
+```
+
+### 3. Wait for Startup & Check Logs
+
+```powershell
+# Wait 10 seconds then check logs
+Start-Sleep 10; docker logs sqltest
+```
+
+Expected output should include:
+```
+SQL Server is running and ready!
+```
+
+### 4. Validate SQL Server Connection
+
+```powershell
+# Query SQL Server version from inside container
+docker exec sqltest powershell -Command "Invoke-Sqlcmd -Query 'SELECT @@VERSION' -ServerInstance 'localhost' -Username 'sa' -Password 'YourStrong@Passw0rd'"
+```
+
+Expected output:
+```
+Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64) ...
+```
+
+### 5. Test Database Operations
+
+```powershell
+# Create a test database
+docker exec sqltest powershell -Command "Invoke-Sqlcmd -Query 'CREATE DATABASE TestDB' -ServerInstance 'localhost' -Username 'sa' -Password 'YourStrong@Passw0rd'"
+
+# Verify database exists
+docker exec sqltest powershell -Command "Invoke-Sqlcmd -Query 'SELECT name FROM sys.databases WHERE name = ''TestDB''' -ServerInstance 'localhost' -Username 'sa' -Password 'YourStrong@Passw0rd'"
+
+# Clean up test database
+docker exec sqltest powershell -Command "Invoke-Sqlcmd -Query 'DROP DATABASE TestDB' -ServerInstance 'localhost' -Username 'sa' -Password 'YourStrong@Passw0rd'"
+```
+
+### 6. Cleanup Test Container
+
+```powershell
+docker stop sqltest; docker rm sqltest
+```
+
+### 7. Push to Docker Hub (Optional)
+
+```powershell
+docker login
+docker push samueltauil/sql-server-2025-express:latest
+docker push samueltauil/sql-server-2025-express:1.0
+```
+
 ## Connection Strings
 
 ### ADO.NET / C#
@@ -114,7 +184,7 @@ docker cp sql-server-express:C:\var\opt\mssql\backup\YourDB.bak ./YourDB.bak
 | Resource | Limit |
 |----------|-------|
 | Database size | 10 GB per database |
-| Memory (buffer pool) | 1 GB |
+| Memory (buffer pool) | 1410 MB |
 | CPU | 4 cores (1 socket) |
 | Features | No SQL Agent, limited replication |
 

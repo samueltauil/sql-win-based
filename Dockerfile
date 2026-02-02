@@ -1,8 +1,8 @@
-﻿# SQL Server 2022 Express on Windows Server Core LTSC2022
+﻿# SQL Server 2025 Express on Windows Server Core LTSC2022
 FROM mcr.microsoft.com/windows/servercore:ltsc2022
 
 LABEL maintainer="samueltauil"
-LABEL description="SQL Server 2022 Express on Windows Server Core LTSC2022"
+LABEL description="SQL Server 2025 Express on Windows Server Core LTSC2022"
 LABEL version="1.0"
 
 ARG SA_PASSWORD="YourStrong@Passw0rd"
@@ -19,16 +19,16 @@ RUN New-Item -ItemType Directory -Path 'C:\var\opt\mssql\data' -Force; \
     New-Item -ItemType Directory -Path 'C:\var\opt\mssql\backup' -Force; \
     New-Item -ItemType Directory -Path 'C:\temp' -Force
 
-RUN Write-Host 'Downloading SQL Server 2022 Express...'; \
+RUN Write-Host 'Downloading SQL Server 2025 Express...'; \
     Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?linkid=2216019&clcid=0x409&culture=en-us&country=us' \
-        -OutFile 'C:\temp\SQL2022-SSEI-Expr.exe'
+        -OutFile 'C:\temp\SQL2025-SSEI-Expr.exe'
 
 RUN Write-Host 'Extracting SQL Server installation media...'; \
-    Start-Process -FilePath 'C:\temp\SQL2022-SSEI-Expr.exe' \
+    Start-Process -FilePath 'C:\temp\SQL2025-SSEI-Expr.exe' \
         -ArgumentList '/Action=Download', '/MediaPath=C:\temp\sqlmedia', '/MediaType=Core', '/Quiet' \
         -Wait -NoNewWindow
 
-RUN Write-Host 'Installing SQL Server 2022 Express...'; \
+RUN Write-Host 'Installing SQL Server 2025 Express...'; \
     $exePath = Get-ChildItem -Path 'C:\temp\sqlmedia' -Filter 'SQLEXPR*.exe' -Recurse | Select-Object -First 1 -ExpandProperty FullName; \
     Write-Host ('Found installer: ' + $exePath); \
     $args = @('/Q', '/ACTION=Install', '/FEATURES=SQLEngine', '/INSTANCENAME=MSSQLSERVER', '/SQLSVCACCOUNT=""""NT AUTHORITY\SYSTEM""""', '/SQLSYSADMINACCOUNTS=""""BUILTIN\Administrators""""', '/SECURITYMODE=SQL', '/SAPWD=YourStrong@Passw0rd', '/TCPENABLED=1', '/NPENABLED=0', '/IACCEPTSQLSERVERLICENSETERMS', '/UPDATEENABLED=False'); \

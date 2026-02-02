@@ -25,7 +25,7 @@ services:
     # Use 'hyperv' for version mismatches (requires Hyper-V)
     isolation: process
     # Resource limits (optional, adjust as needed)
-    # Note: SQL Server Express is already limited to 1GB RAM, 4 cores
+    # Note: SQL Server 2025 Express is limited to 1410 MB RAM, 4 cores
     deploy:
       resources:
         limits:
