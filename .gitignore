@@ -1,0 +1,35 @@
+# Environment files with secrets
+.env
+*.env.local
+
+# SQL Server installation media (if cached locally)
+*.exe
+*.iso
+*.msi
+sqlmedia/
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+*.log
+
+# IDE and editor files
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Windows image files
+*.cab
+*.msu
+*.wim
+
+# Backup files
+*.bak
+*.backup
+
+# Docker build artifacts
+.docker/

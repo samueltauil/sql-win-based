@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SA_PASSWORD: ${SA_PASSWORD:-YourStrong@Passw0rd}
+    container_name: sql-server-express
+    hostname: sqlserver
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=${SA_PASSWORD:-YourStrong@Passw0rd}
+    volumes:
+      # Data persistence volumes
+      - sqldata:C:\var\opt\mssql\data
+      - sqllog:C:\var\opt\mssql\log
+      - sqlbackup:C:\var\opt\mssql\backup
+    restart: unless-stopped
+    # Windows containers use different isolation modes
+    # Use 'process' for better performance on matching Windows versions
+    # Use 'hyperv' for version mismatches (requires Hyper-V)
+    isolation: process
+    # Resource limits (optional, adjust as needed)
+    # Note: SQL Server Express is already limited to 1GB RAM, 4 cores
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+    networks:
+      - sql-network
+
+networks:
+  sql-network:
+    driver: nat
+
+volumes:
+  sqldata:
+    driver: local
+  sqllog:
+    driver: local
+  sqlbackup:
+    driver: local
